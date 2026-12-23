@@ -50,8 +50,10 @@ app.use((req, res, next) => { res.locals.basePath = BASE_PATH; next(); });
 const root = express.Router();
 
 // ---- Static assets ----
-root.use(express.static(path.join(__dirname, 'public')));
-root.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || 'uploads')));
+// redirect:false: otherwise a bare BASE_PATH ("/application") is 301'd to "/application/"
+// as if it were a folder, instead of reaching the form route.
+root.use(express.static(path.join(__dirname, 'public'), { redirect: false }));
+root.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || 'uploads'), { redirect: false }));
 
 // ---- Routes ----
 // Tracker is mounted first so the application router's catch-all /:agent
