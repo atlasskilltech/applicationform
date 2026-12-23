@@ -13,10 +13,27 @@
 // Point the .env values at your EXISTING ATLAS databases — this file only connects,
 // it never creates or migrates tables.
 
-require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+
+// Load .env from the project root, NOT from process.cwd(). PM2 (and cron) often
+// start the process from another directory, in which case a bare
+// require('dotenv').config() silently finds nothing and every DB_* value falls
+// back to root / no password ("Access denied for user 'root' (using password: NO)").
+const ENV_PATH = path.resolve(__dirname, '..', '.env');
+if (fs.existsSync(ENV_PATH)) {
+  require('dotenv').config({ path: ENV_PATH });
+} else {
+  console.warn(`[db] No .env file found at ${ENV_PATH} — using process environment only.`);
+}
 const mysql = require('mysql2');
 
 function makePool(prefix, fallbackName) {
+  const user = process.env[`${prefix}_DB_USER`] || process.env.DB_USER;
+  const password = process.env[`${prefix}_DB_PASSWORD`] || process.env.DB_PASSWORD;
+  if (!user || !password) {
+    console.warn(`[db] ${prefix}_DB_USER / ${prefix}_DB_PASSWORD (or DB_USER / DB_PASSWORD) are not set — falling back to defaults.`);
+  }
   return mysql.createPool({
     host: process.env[`${prefix}_DB_HOST`] || process.env.DB_HOST || 'localhost',
     port: Number(process.env[`${prefix}_DB_PORT`] || process.env.DB_PORT) || 3306,
