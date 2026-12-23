@@ -13,6 +13,9 @@ const trackerRoutes = require('./routes/tracker');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isProd = process.env.NODE_ENV === 'production';
+// URL prefix the app is served under behind the reverse proxy, e.g. "/application".
+// Empty (default) serves from the domain root. Normalised to "/x" with no trailing slash.
+const BASE_PATH = ('/' + String(process.env.BASE_PATH || '').trim().replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '');
 
 // Trust the first proxy (TLS terminated upstream) so secure cookies work in prod.
 if (isProd) app.set('trust proxy', 1);
@@ -40,15 +43,23 @@ app.use(session({
   },
 }));
 
+// Views and client JS build every URL from basePath, so they follow BASE_PATH.
+app.use((req, res, next) => { res.locals.basePath = BASE_PATH; next(); });
+
+// Everything (assets, uploads, tracker, form) is mounted under BASE_PATH.
+const root = express.Router();
+
 // ---- Static assets ----
-app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || 'uploads')));
+root.use(express.static(path.join(__dirname, 'public')));
+root.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || 'uploads')));
 
 // ---- Routes ----
 // Tracker is mounted first so the application router's catch-all /:agent
 // (which would otherwise swallow /tracker/*) does not shadow it.
-app.use('/tracker', trackerRoutes);
-app.use('/', applicationRoutes);
+root.use('/tracker', trackerRoutes);
+root.use('/', applicationRoutes);
+
+app.use(BASE_PATH || '/', root);
 
 // ---- 404 ----
 app.use((req, res) => {
@@ -67,7 +78,7 @@ app.use((err, req, res, next) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`[server] ATLAS application form running on http://localhost:${PORT}`);
+  console.log(`[server] ATLAS application form running on http://localhost:${PORT}${BASE_PATH || '/'}`);
 });
 
 server.on('error', (err) => {

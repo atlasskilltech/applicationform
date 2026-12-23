@@ -46,6 +46,24 @@ npm start                # production
 
 The app listens on the port defined by `PORT` (default `3000`).
 
+### Serving under a sub-path
+
+To serve the app under a path such as `https://example.com/application`, set
+`BASE_PATH=/application` in `.env`. Every page, asset, AJAX and tracker URL then
+starts with that prefix. The reverse proxy must forward the whole prefix to the
+app **without stripping it**, for example with Caddy:
+
+```caddy
+example.com {
+    handle /application* {
+        reverse_proxy localhost:5555
+    }
+    handle {
+        reverse_proxy localhost:7160
+    }
+}
+```
+
 ## Configuration
 
 All configuration is supplied through environment variables and is **never**

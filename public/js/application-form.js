@@ -20,36 +20,38 @@
 // var successApplnURL = "http://isdi.in/admission/index.php/payments";
 
 //Live admissions.isme.co.in
-var applicationURL = "/isme/applications/doAdmission";
-var applicationURLTesting = "/isme/applications/doAdmissionTesting";
-var formSubmit = "/isme/applications/formSubmit";
-var StateCityURL = "/isme/applications/getStateCity";
-var uploadURL = "/isme/applications/uploadFile";
-var uploadURL1 = "/isme/applications/uploadFile1";
-var uploadURL2 = "/isme/applications/uploadFile2";
-var uploadURL3 = "/isme/applications/uploadFile3";
-var uploadURL4 = "/isme/applications/uploadFile4";
-var successApplnURL = "/Payments";
+// Path prefix the app is served under (set by the view from BASE_PATH).
+var APP_BASE = window.APP_BASE || "";
+var applicationURL = APP_BASE + "/isme/applications/doAdmission";
+var applicationURLTesting = APP_BASE + "/isme/applications/doAdmissionTesting";
+var formSubmit = APP_BASE + "/isme/applications/formSubmit";
+var StateCityURL = APP_BASE + "/isme/applications/getStateCity";
+var uploadURL = APP_BASE + "/isme/applications/uploadFile";
+var uploadURL1 = APP_BASE + "/isme/applications/uploadFile1";
+var uploadURL2 = APP_BASE + "/isme/applications/uploadFile2";
+var uploadURL3 = APP_BASE + "/isme/applications/uploadFile3";
+var uploadURL4 = APP_BASE + "/isme/applications/uploadFile4";
+var successApplnURL = APP_BASE + "/Payments";
 
-var uploadURLCerticate = "/isme/applications/uploadURLCerticate";
+var uploadURLCerticate = APP_BASE + "/isme/applications/uploadURLCerticate";
 
-var applicationURL4 = "/isme/applications/doAdmissionAcm";
-var successApplnURL4 = "/Payments";
+var applicationURL4 = APP_BASE + "/isme/applications/doAdmissionAcm";
+var successApplnURL4 = APP_BASE + "/Payments";
 
-var AcedemicURL = "/isme/applications/getAcedemic";
-var AcedemicURL1 = "/isme/applications/getAcedemic2";
-var AbbrivationURL = "/isme/applications/getAbbrivation";
-var certificateURL = "/isme/applications/getCerticiate";
-var schoolURL = "/isme/applications/getSchoolList";
+var AcedemicURL = APP_BASE + "/isme/applications/getAcedemic";
+var AcedemicURL1 = APP_BASE + "/isme/applications/getAcedemic2";
+var AbbrivationURL = APP_BASE + "/isme/applications/getAbbrivation";
+var certificateURL = APP_BASE + "/isme/applications/getCerticiate";
+var schoolURL = APP_BASE + "/isme/applications/getSchoolList";
 
-var AbbrivationURL1 = "/isme/applications/getAbbrivation1";
-var SpecialisationURL = "/isme/applications/getSpecialisation";
+var AbbrivationURL1 = APP_BASE + "/isme/applications/getAbbrivation1";
+var SpecialisationURL = APP_BASE + "/isme/applications/getSpecialisation";
 
-var doAdmission31 = "/isme/applications/doAdmission3";
+var doAdmission31 = APP_BASE + "/isme/applications/doAdmission3";
 var successApplnURL31 = "https://www.atlasskilltech.com/admissions/verify";
-var StateCitySchoolURL = "/applications/getStateCitySchool";
+var StateCitySchoolURL = APP_BASE + "/applications/getStateCitySchool";
 
-var callURL = "/";
+var callURL = APP_BASE + "/";
 
 function doAdmission()
 {
