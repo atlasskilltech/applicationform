@@ -30,7 +30,7 @@ exports.index = async (req, res, next) => {
     if (agentCode) {
       const agent = await M.getAgent(agentCode);
       if (agent) req.session.agent = agent;
-      else return res.redirect('/');
+      else return res.redirect(res.locals.basePath + '/');
     }
 
     req.session.userfile = undefined; // CI unsets userfile on page load

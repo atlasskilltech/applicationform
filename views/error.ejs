@@ -16,7 +16,7 @@
     </span>
     <h1 class="mt-6 text-2xl font-semibold tracking-tight text-slate-900"><%= typeof title !== 'undefined' ? title : 'Error' %></h1>
     <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-600"><%= typeof message !== 'undefined' ? message : 'Something went wrong. Please try again.' %></p>
-    <a href="/" class="mt-8 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">Back to the form</a>
+    <a href="<%= basePath %>/" class="mt-8 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">Back to the form</a>
   </main>
 </body>
 </html>

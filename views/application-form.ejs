@@ -2409,7 +2409,8 @@
   })(window);
 </script>
 <script type="text/javascript" src="<%= baseUrl %>assets/js/script.js"></script>
-<script src="/js/application-form.js"></script>
+<script>window.APP_BASE = <%- JSON.stringify(basePath) %>;</script>
+<script src="<%= basePath %>/js/application-form.js"></script>
 
 
 <script>
@@ -2451,7 +2452,7 @@ function showAddNewID(value) {
   'use strict';
   // Same-origin: the session tracker now runs in this Node app (routes/tracker.js),
   // so there is no cross-origin call and no CORS involved.
-  var BASE = '/';
+  var BASE = (window.APP_BASE || '') + '/';
   var KEY = 'atlas_track_token';
   var token = null;
   var currentStep = 'stud-info';

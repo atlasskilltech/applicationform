@@ -60,7 +60,7 @@
     function card(n, l){ return '<div class="card"><div class="n">'+(n==null?0:n)+'</div><div class="l">'+l+'</div></div>'; }
 
     function load(){
-      fetch('/tracker/live_data' + (ADMIN_KEY ? ('?key='+encodeURIComponent(ADMIN_KEY)) : ''), { credentials:'same-origin' })
+      fetch(<%- JSON.stringify(basePath) %> + '/tracker/live_data' + (ADMIN_KEY ? ('?key='+encodeURIComponent(ADMIN_KEY)) : ''), { credentials:'same-origin' })
         .then(function(r){ return r.json(); })
         .then(function(d){
           var c = d.counts || {};
