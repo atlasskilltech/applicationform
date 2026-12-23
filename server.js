@@ -1,7 +1,8 @@
 // server.js — app entry point
-require('dotenv').config();
-
 const path = require('path');
+// Always load .env from the project folder, whatever directory PM2 starts us in.
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
 const express = require('express');
 const session = require('express-session');
 const expressLayouts = require('express-ejs-layouts');
@@ -65,6 +66,17 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`[server] ATLAS application form running on http://localhost:${PORT}`);
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`[server] Port ${PORT} is already in use by another process.`);
+    console.error('[server] Stop the other process (e.g. `pm2 list` for a duplicate app, or');
+    console.error(`[server] \`sudo lsof -i :${PORT}\`) or set a different PORT in .env.`);
+  } else {
+    console.error('[server] Failed to start:', err);
+  }
+  process.exit(1);
 });
