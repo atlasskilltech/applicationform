@@ -22,26 +22,45 @@ const fs = require('fs');
 // back to root / no password ("Access denied for user 'root' (using password: NO)").
 const ENV_PATH = path.resolve(__dirname, '..', '.env');
 if (fs.existsSync(ENV_PATH)) {
-  require('dotenv').config({ path: ENV_PATH });
+  // override: .env always wins over stale values PM2 may have saved from an
+  // earlier start (dotenv otherwise keeps any variable that is already set).
+  require('dotenv').config({ path: ENV_PATH, override: true });
 } else {
   console.warn(`[db] No .env file found at ${ENV_PATH} — using process environment only.`);
 }
 const mysql = require('mysql2');
 
+// Read a setting: group-specific key first, then the shared DB_* key. Values are
+// trimmed and stray surrounding quotes / Windows \r removed, so a hand-edited
+// .env cannot silently send a slightly different password.
+function env(prefix, key) {
+  for (const name of [`${prefix}_DB_${key}`, `DB_${key}`]) {
+    let v = process.env[name];
+    if (v === undefined) continue;
+    v = v.replace(/\r/g, '').trim().replace(/^(["'])(.*)\1$/, '$2');
+    if (v !== '') return v;
+  }
+  return undefined;
+}
+
+const settings = {};
+
 function makePool(prefix, fallbackName) {
-  const user = process.env[`${prefix}_DB_USER`] || process.env.DB_USER;
-  const password = process.env[`${prefix}_DB_PASSWORD`] || process.env.DB_PASSWORD;
-  if (!user || !password) {
+  const cfg = {
+    host: env(prefix, 'HOST') || 'localhost',
+    port: Number(env(prefix, 'PORT')) || 3306,
+    user: env(prefix, 'USER') || 'root',
+    password: env(prefix, 'PASSWORD') || '',
+    database: env(prefix, 'NAME') || fallbackName,
+  };
+  if (!env(prefix, 'USER') || !env(prefix, 'PASSWORD')) {
     console.warn(`[db] ${prefix}_DB_USER / ${prefix}_DB_PASSWORD (or DB_USER / DB_PASSWORD) are not set — falling back to defaults.`);
   }
+  settings[prefix] = cfg;
   return mysql.createPool({
-    host: process.env[`${prefix}_DB_HOST`] || process.env.DB_HOST || 'localhost',
-    port: Number(process.env[`${prefix}_DB_PORT`] || process.env.DB_PORT) || 3306,
-    user: process.env[`${prefix}_DB_USER`] || process.env.DB_USER || 'root',
-    password: process.env[`${prefix}_DB_PASSWORD`] || process.env.DB_PASSWORD || '',
-    database: process.env[`${prefix}_DB_NAME`] || process.env.DB_NAME || fallbackName,
+    ...cfg,
     waitForConnections: true,
-    connectionLimit: Number(process.env[`${prefix}_DB_CONNECTION_LIMIT`] || process.env.DB_CONNECTION_LIMIT) || 10,
+    connectionLimit: Number(env(prefix, 'CONNECTION_LIMIT')) || 10,
     queueLimit: 0,
     dateStrings: true,
   }).promise();
@@ -52,14 +71,21 @@ const defaultDb = makePool('DEFAULT', 'atlas_applications');
 
 // Verify both connections at startup so a bad password fails loudly (but never crashes).
 (async () => {
-  for (const [name, pool] of [['diceapp', diceapp], ['default', defaultDb]]) {
+  for (const [name, prefix, pool] of [['diceapp', 'DICEAPP', diceapp], ['default', 'DEFAULT', defaultDb]]) {
+    const s = settings[prefix];
     try {
       const conn = await pool.getConnection();
-      console.log(`[db] Connected to MySQL group "${name}"`);
+      console.log(`[db] Connected to MySQL group "${name}" (${s.user}@${s.host}/${s.database})`);
       conn.release();
     } catch (err) {
       console.error(`[db] MySQL group "${name}" connection FAILED:`, err.code, '-', err.message);
-      console.error('[db] Check your .env DB_* values.');
+      // What was actually sent (password length only, never the password).
+      console.error(`[db]   sent: host=${s.host}:${s.port} user=${s.user} database=${s.database} password length=${s.password.length}`);
+      if (err.code === 'ER_ACCESS_DENIED_ERROR') {
+        console.error(`[db]   MySQL rejected this user/password for the client IP shown above. Fix the password for that user@IP row on the MySQL server, or ${prefix}_DB_PASSWORD in .env.`);
+      } else {
+        console.error('[db]   Check your .env DB_* values.');
+      }
     }
   }
 })();
