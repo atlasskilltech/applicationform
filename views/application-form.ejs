@@ -2023,6 +2023,18 @@
         wrap.appendChild(btn);
         wrap.appendChild(panel);
 
+        // The select sits inside a <label>. A click on a list row (or anywhere in
+        // the panel) would otherwise "activate" that label, which forwards the
+        // click to the hidden native <select> and pops Chrome's own picker on top
+        // of ours, so the options appear twice. Point the label at our button
+        // instead, and swallow the label activation for clicks inside the panel.
+        var label = wrap.closest('label');
+        if (label && (!label.htmlFor || label.htmlFor === select.id)) {
+          btn.id = (select.id || select.name || 'sel') + '__ui_btn';
+          label.htmlFor = btn.id;
+        }
+        panel.addEventListener('click', function (e) { e.preventDefault(); });
+
         var valueEl = btn.querySelector('.ui-select__value');
         var activeIndex = -1;
 
