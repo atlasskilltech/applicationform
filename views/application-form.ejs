@@ -2221,7 +2221,7 @@
     var city = $('#city_12_school').val();
     var school = $('#institutionNameHSS_add_new').val();
     if (state != '' && city != '' && school != '') {
-      var formSubmit = "https://www.atlasuniversity.edu.in/applicationform/index.php/applications/addNewSchool";
+      var formSubmit = (window.APP_BASE || '') + "/isme/applications/addNewSchool";
       $.ajax({
         type: "POST", url: formSubmit, dataType: "json",
         data: { state: state, city: city, school: school },
