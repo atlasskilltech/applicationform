@@ -73,7 +73,22 @@ exports.getStateCity = async (req, res, next) => {
 exports.getStateCitySchool = async (req, res, next) => {
   try {
     const rows = await M.getStateCitySchool(req.body.value);
-    res.json({ option: optionsFrom(rows, 'id', 'name') });
+    // As in CI: "Add New" (9999999) shows the High school name box, and the
+    // typed name is saved through addNewSchool.
+    res.json({ option: optionsFrom(rows, 'id', 'name') + opt('9999999', 'Add New') });
+  } catch (err) { next(err); }
+};
+
+exports.addNewSchool = async (req, res, next) => {
+  try {
+    const state = String(req.body.state || '').trim();
+    const city = String(req.body.city || '').trim();
+    const school = String(req.body.school || '').trim().slice(0, 255);
+    if (!/^\d+$/.test(state) || !/^\d+$/.test(city) || !school) {
+      return res.json({ status: 0, error: 'State, city and school name are required.' });
+    }
+    await M.addNewSchool(state, city, school);
+    res.json({ status: 1 });
   } catch (err) { next(err); }
 };
 

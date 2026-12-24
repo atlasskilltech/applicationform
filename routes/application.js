@@ -32,6 +32,8 @@ router.post('/isme/applications/getAcedemic2', c.getAcedemic2);
 // The client calls this one under /applications/ (not /isme/applications/).
 router.post('/applications/getStateCitySchool', c.getStateCitySchool);
 router.post('/isme/applications/getStateCitySchool', c.getStateCitySchool);
+router.post('/applications/addNewSchool', c.addNewSchool);
+router.post('/isme/applications/addNewSchool', c.addNewSchool);
 
 // ---- uploads ----
 router.post('/isme/applications/uploadFile', uploadRoute(uploaders.userfile, c.uploadFile));

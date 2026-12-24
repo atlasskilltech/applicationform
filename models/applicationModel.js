@@ -59,6 +59,14 @@ const M = {
     );
   },
 
+  addNewSchool(state, city, school) {
+    return insert(diceapp, 'isdi_admsn_12_schools', {
+      admsn_school_state: state,
+      admsn_school_city: city,
+      admsn_school_city_school_name: school,
+    });
+  },
+
   // value = academic year id (0 for "all"). agent = {id} or null.
   async getSchoolForUni(value = 0, agent = null) {
     let condition = ' `school_id` >= 7 ';
