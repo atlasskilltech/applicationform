@@ -31,8 +31,9 @@ var uploadURL1 = APP_BASE + "/isme/applications/uploadFile1";
 var uploadURL2 = APP_BASE + "/isme/applications/uploadFile2";
 var uploadURL3 = APP_BASE + "/isme/applications/uploadFile3";
 var uploadURL4 = APP_BASE + "/isme/applications/uploadFile4";
-// After a successful submit the applicant goes to the admissions portal login.
-var successApplnURL = "https://www.atlasskilltech.app/admissions/login";
+// After a successful submit the applicant is logged straight into the admissions
+// portal with the new application id appended to this URL.
+var successApplnURL = "https://atlasskilltech.app/admissions/demo/directLogin/";
 
 var uploadURLCerticate = APP_BASE + "/isme/applications/uploadURLCerticate";
 
@@ -209,7 +210,7 @@ function doAdmission2(elem)
 				$("#ug-submit").html('Submit');
                  $("#ug-submit").attr("disabled", false);
                  if (window.atlasTrackSubmitted) window.atlasTrackSubmitted(res.applnID);
-				window.location=successApplnURL;
+				window.location=successApplnURL + encodeURIComponent(res.applnID);
 				
 			}
 		}
