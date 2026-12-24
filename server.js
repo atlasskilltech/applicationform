@@ -64,6 +64,10 @@ root.use('/tracker', trackerRoutes);
 root.use('/', applicationRoutes);
 
 app.use(BASE_PATH || '/', root);
+// Also answer at the domain root, so the same process serves both its own
+// subdomain and the main site's path (atlasuniversity…/<BASE_PATH>) without
+// any rewrite in the proxy.
+if (BASE_PATH) app.use('/', root);
 
 // ---- 404 ----
 app.use((req, res) => {
