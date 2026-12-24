@@ -1,7 +1,11 @@
 // server.js — app entry point
 const path = require('path');
-// Always load .env from the project folder, whatever directory PM2 starts us in.
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+// Run from the project folder whatever directory PM2/cron starts us in: uploads,
+// generated PDFs, mail templates and S3 source paths are resolved relative to cwd.
+process.chdir(__dirname);
+// Always load .env from the project folder; override so an edited .env beats
+// stale values PM2 saved from an earlier start.
+require('dotenv').config({ path: path.join(__dirname, '.env'), override: true });
 
 const express = require('express');
 const session = require('express-session');
