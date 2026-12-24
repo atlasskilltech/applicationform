@@ -31,7 +31,8 @@ var uploadURL1 = APP_BASE + "/isme/applications/uploadFile1";
 var uploadURL2 = APP_BASE + "/isme/applications/uploadFile2";
 var uploadURL3 = APP_BASE + "/isme/applications/uploadFile3";
 var uploadURL4 = APP_BASE + "/isme/applications/uploadFile4";
-var successApplnURL = APP_BASE + "/Payments";
+// After a successful submit the applicant goes to the admissions portal login.
+var successApplnURL = "https://www.atlasskilltech.app/admissions/login";
 
 var uploadURLCerticate = APP_BASE + "/isme/applications/uploadURLCerticate";
 
