@@ -1976,6 +1976,9 @@
     (function () {
       var CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
       var SEARCH_THRESHOLD = 12;
+      // These lists always get a search box (country, state, city, school, board,
+      // year, specialisation), however few options they hold.
+      var ALWAYS_SEARCH = /^(country_|state_|city_|institutionNameHSS_school_id$|examinationBoard|academicYear(HS|HSS|Ug)$|specialisation$)/;
       var open = null;
       var IS_TOUCH = !!(window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches); 
 
@@ -2069,7 +2072,7 @@
           });
 
           empty.style.display = shown ? 'none' : 'block';
-          searchWrap.style.display = realOptions().length > SEARCH_THRESHOLD ? '' : 'none';
+          searchWrap.style.display = (ALWAYS_SEARCH.test(select.id) || realOptions().length > SEARCH_THRESHOLD) ? '' : 'none';
           activeIndex = -1;
         }
 
