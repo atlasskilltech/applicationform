@@ -484,6 +484,18 @@ function doAdmission4(elem)
 
 
 //----------------------------------------------------------------------------------------------------------------------------------------------
+// Clear a field's validation message as soon as it changes. A file input is
+// hidden inside its dropzone and can be filled by drag-and-drop, so the
+// click-only handler in fadeErrorMsg() never fired and an old "Please Upload…"
+// message stayed after a successful upload. An upload error comes back later,
+// from the AJAX response, so it is still shown.
+function clearFieldError()
+{
+	$(this).nextAll('.error_msg').remove();
+}
+$(document).on('change', 'input,select,textarea', clearFieldError);
+$(document).on('input', 'input,textarea', clearFieldError);
+
 function fadeErrorMsg()
 {
 	$("input,select,textarea").click(function(){
