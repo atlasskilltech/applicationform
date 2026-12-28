@@ -9,7 +9,7 @@ const s3 = require('../services/s3');
 const sms = require('../services/sms');
 const mailer = require('../services/mailer');
 
-const BASE_ASSET_URL = process.env.BASE_ASSET_URL || 'https://www.atlasuniversity.edu.in/applicationform/';
+const BASE_ASSET_URL = process.env.BASE_ASSET_URL || 'https://www.atlasskilltech.app/applicationform/';
 const UPLOAD_DIR = process.env.UPLOAD_DIR || 'uploads';
 
 // ---- small helpers for the {option} JSON the client injects into selects ----
