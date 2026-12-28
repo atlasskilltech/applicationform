@@ -52,6 +52,7 @@ router.post('/isme/applications/formSubmit', c.formSubmit);
 
 // ---- agent capture (base_url()/<agentCode>), kept last so it doesn't shadow the above ----
 router.get('/admissions/:agent', c.index);
+router.get('/consultant/:agent', c.index);
 router.get('/:agent', c.index);
 
 module.exports = router;
