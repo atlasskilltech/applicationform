@@ -48,7 +48,12 @@ app.use(session({
 }));
 
 // Views and client JS build every URL from basePath, so they follow BASE_PATH.
-app.use((req, res, next) => { res.locals.basePath = BASE_PATH; next(); });
+app.use((req, res, next) => {
+  res.locals.basePath = BASE_PATH;
+  // Absolute URL of the link-preview image (og:image / twitter:image); crawlers need a full URL.
+  res.locals.shareImageUrl = `https://${req.hostname}${BASE_PATH}/images/atlas-share.jpg`;
+  next();
+});
 
 // Everything (assets, uploads, tracker, form) is mounted under BASE_PATH.
 const root = express.Router();
